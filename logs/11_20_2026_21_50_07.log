@@ -1,0 +1,11 @@
+[2026-11-20 21:50:07,862] 12 root - INFO - Starting Healthcare AI Pipeline
+[2026-11-20 21:50:07,865] 21 root - INFO - Configuration loaded successfully
+[2026-11-20 21:50:07,865] 112 root - INFO - Entered initiate_data_ingestion method
+[2026-11-20 21:50:08,115] 142 root - INFO - Total development images: 5232
+[2026-11-20 21:50:08,115] 67 root - INFO - Entered split_data_as_train_validation method
+[2026-11-20 21:50:08,141] 103 root - INFO - Training and validation CSV files exported
+[2026-11-20 21:50:08,171] 170 root - INFO - Test images: 624
+[2026-11-20 21:50:08,171] 174 root - INFO - Data ingestion completed successfully
+[2026-11-20 21:50:08,172] 182 root - INFO - Data ingestion artifact: DataIngestionArtifact(train_file_path='artifacts/train.csv', val_file_path='artifacts/val.csv', test_file_path='artifacts/test.csv')
+[2026-11-20 21:50:08,172] 33 root - INFO - Data ingestion completed successfully
+[2026-11-20 21:50:08,232] 85 root - INFO - Healthcare AI Pipeline executed successfully
