@@ -11,6 +11,13 @@ class DataIngestionConfig:
     validation_size: float
     random_state: int
 
+@dataclass
+class DataTransformationConfig:
+    image_size: tuple
+    batch_size: int
+    color_mode: str
+
+
 class ConfigurationManager:
 
     def __init__(self):
@@ -27,4 +34,13 @@ class ConfigurationManager:
             test_data_path=config["test_data_path"],
             validation_size=config["validation_size"],
             random_state=config["random_state"]
+        )
+    
+    def get_data_transformation_config(self):
+        config = self.config["data_transformation"]
+
+        return DataTransformationConfig(
+            image_size=tuple(config["image_size"]),
+            batch_size=config["batch_size"],
+            color_mode=config["color_mode"],
         )

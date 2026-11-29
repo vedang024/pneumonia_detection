@@ -6,8 +6,10 @@ data_ingestion:
   validation_size: 0.2
   random_state: 42
 
-# data_transformation:
-#   preprocessor_path: artifacts/preprocessor.pkl
+data_transformation:
+  image_size: [224, 224]
+  batch_size: 32
+  color_mode: grayscale
 
 # model_training:
 #   model_path: artifacts/best_model.pkl
