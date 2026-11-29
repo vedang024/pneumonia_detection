@@ -1,0 +1,45 @@
+# Python bytecode and cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+health/
+venv/
+env/
+ENV/
+
+# Environment variables / secrets
+.env
+.env.*
+!.env.example
+
+# Generated datasets and model artifacts
+data/
+artifacts/*
+!artifacts/.gitkeep
+
+# Logs and TensorBoard output
+logs/
+*.log
+tensorboard/
+
+# Model weights / checkpoints
+*.keras
+*.h5
+*.hdf5
+*.ckpt
+*.weights.h5
+saved_model/
+
+# Jupyter files
+.ipynb_checkpoints/
+
+# Editor / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

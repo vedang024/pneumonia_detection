@@ -80,7 +80,7 @@ class DataTransformation:
 
             train_data["dimensions"] = train_data[
                 "image_path"
-            ].apply(self.get_image_dimensions)
+            ].apply(self.get_image_dimension)
 
             train_data[["width", "height"]] = pd.DataFrame(
                 train_data["dimensions"].tolist(),
