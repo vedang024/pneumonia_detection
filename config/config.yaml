@@ -7,13 +7,44 @@ data_ingestion:
   random_state: 42
 
 data_transformation:
-  image_size: [224, 224]
-  batch_size: 32
+  image_size: [128,128]
+  batch_size: 8
   color_mode: grayscale
 
-# model_training:
-#   model_path: artifacts/best_model.pkl
-#   selected_model: Random_forest
+model_trainer:
+  image_size: [128,128]
+  channels: 1
+
+  conv_block:
+    num_conv_layers: 2
+    kernel_size: [3, 3]
+    padding: same
+    use_bias: false
+    activation: relu
+    pooling_size: [2, 2]
+    pooling_type: max
+
+    blocks:
+      - filters: 16
+        dropout_rate: 0.10
+
+      - filters: 32
+        dropout_rate: 0.15
+
+      - filters: 64
+        dropout_rate: 0.20
+
+      - filters: 128
+        dropout_rate: 0.25
+
+  dense_units: 64
+  dense_dropout_rate: 0.5
+
+  learning_rate: 0.0001
+  epochs: 2
+  patience: 1
+
+  model_path: artifacts/best_model.keras
 
 # model_evaluation:
 #   evaluation_file_path: artifacts/evaluation_file.txt

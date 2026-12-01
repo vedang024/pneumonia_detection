@@ -3,7 +3,8 @@ import tensorflow as tf
 from src.configuration import ConfigurationManager
 from src.components.data_ingestion import DataIngestion
 from src.components.data_transformation import DataTransformation
-
+from src.components.model_trainer import ModelTrainer
+from src.logger import logging
 
 def main():
 
@@ -25,7 +26,7 @@ def main():
 
     ingestion_artifact = data_ingestion.initiate_data_ingestion()
 
-    print("\nData Ingestion Completed")
+    logging.info("Data Ingestion Completed")
 
     # STEP 3: Execute Data Transformation
     data_transformation = DataTransformation(
@@ -40,7 +41,26 @@ def main():
         )
     )
 
-    print("\nData Transformation Completed")
+    logging.info("Data Transformation Completed")
+
+
+    #Model Training
+    model_trainer_config = (
+        config_manager.get_model_trainer_config()
+    )
+
+    model_trainer = ModelTrainer(
+        config=model_trainer_config
+    )
+
+    model_trainer_artifact = (
+        model_trainer.initiate_model_trainer(
+            train_dataset=transformation_artifact.train_dataset,
+            val_dataset=transformation_artifact.val_dataset
+        )
+    )
+
+    logging.info("Model training Complete")
 
 if __name__ == "__main__":
     main()

@@ -15,3 +15,9 @@ class DataTransformationArtifact:
     train_samples: int
     val_samples: int
     test_samples: int
+
+
+@dataclass
+class ModelTrainerArtifact:
+    trained_model_path: str
+    training_history: dict

@@ -17,6 +17,22 @@ class DataTransformationConfig:
     batch_size: int
     color_mode: str
 
+@dataclass
+class ModelTrainerConfig:
+    image_size: tuple
+    channels: int
+
+    conv_block: dict
+
+    dense_units: int
+    dense_dropout_rate: float
+
+    learning_rate: float
+    epochs: int
+    patience: int
+
+    model_path: str
+
 
 class ConfigurationManager:
 
@@ -43,4 +59,22 @@ class ConfigurationManager:
             image_size=tuple(config["image_size"]),
             batch_size=config["batch_size"],
             color_mode=config["color_mode"],
+        )
+
+    def get_model_trainer_config(self):
+        config = self.config["model_trainer"]
+        return ModelTrainerConfig(
+            image_size=tuple(config["image_size"]),
+            channels=config["channels"],
+
+            conv_block=config["conv_block"],
+
+            dense_units=config["dense_units"],
+            dense_dropout_rate=config["dense_dropout_rate"],
+
+            learning_rate=config["learning_rate"],
+            epochs=config["epochs"],
+            patience=config["patience"],
+
+            model_path=config["model_path"]
         )
