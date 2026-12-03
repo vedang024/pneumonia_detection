@@ -1,0 +1,20 @@
+[2026-12-03 10:57:00,780] 112 root - INFO - Entered initiate_data_ingestion method
+[2026-12-03 10:57:00,923] 142 root - INFO - Total development images: 5232
+[2026-12-03 10:57:00,923] 67 root - INFO - Entered split_data_as_train_validation method
+[2026-12-03 10:57:01,061] 103 root - INFO - Training and validation CSV files exported
+[2026-12-03 10:57:01,086] 170 root - INFO - Test images: 624
+[2026-12-03 10:57:01,086] 174 root - INFO - Data ingestion completed successfully
+[2026-12-03 10:57:01,087] 182 root - INFO - Data ingestion artifact: DataIngestionArtifact(train_file_path='artifacts/train.csv', val_file_path='artifacts/val.csv', test_file_path='artifacts/test.csv')
+[2026-12-03 10:57:01,087] 30 root - INFO - Data Ingestion Completed
+[2026-12-03 10:57:01,087] 73 root - INFO - Starting Data Transformation
+[2026-12-03 10:57:01,124] 79 root - INFO - Train, Validation and Test Data Loaded
+[2026-12-03 10:57:04,920] 92 root - INFO - Image modes: Counter({'L': 3948, 'RGB': 237})
+[2026-12-03 10:57:05,111] 98 root - INFO - TensorFlow datasets created successfully
+[2026-12-03 10:57:05,112] 45 root - INFO - Data Transformation Completed
+[2026-12-03 10:57:05,112] 201 root - INFO - Starting Model Training
+[2026-12-03 10:57:05,265] 464 tensorflow - WARNING - TensorFlow GPU support is not available on native Windows for TensorFlow >= 2.11. Even if CUDA/cuDNN are installed, GPU will not be used. Please use WSL2 or the TensorFlow-DirectML plugin.
+[2026-12-03 10:57:07,236] 163 root - INFO - Class weights: {0: 1.9392956441149212, 1: 0.6736960721184804}
+[2026-12-03 10:58:48,176] 228 root - INFO - Model Training Completed
+[2026-12-03 10:58:48,176] 64 root - INFO - Model training Complete
+[2026-12-03 10:58:48,176] 201 root - INFO - Starting Model Training
+[2026-12-03 10:58:50,558] 163 root - INFO - Class weights: {0: 1.9392956441149212, 1: 0.6736960721184804}

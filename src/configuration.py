@@ -33,6 +33,11 @@ class ModelTrainerConfig:
 
     model_path: str
 
+@dataclass
+class ModelEvaluationConfig:
+    evaluation_dir: str
+    threshold: float
+    class_names: list
 
 class ConfigurationManager:
 
@@ -77,4 +82,13 @@ class ConfigurationManager:
             patience=config["patience"],
 
             model_path=config["model_path"]
+        )
+
+    def get_model_evaluation_config(self):
+        config = self.config["model_evaluation"]
+
+        return ModelEvaluationConfig(
+            evaluation_dir=config["evaluation_dir"],
+            threshold=config["threshold"],
+            class_names=config["class_names"]
         )

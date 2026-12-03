@@ -46,38 +46,9 @@ model_trainer:
 
   model_path: artifacts/best_model.keras
 
-# model_evaluation:
-#   evaluation_file_path: artifacts/evaluation_file.txt
-
-# model:
-#   logistic_regression:
-#     model_name: LogisticRegression
-#     params:
-#       C: 0.01
-#       class_weight: balanced
-#       random_state: 42
-#       solver: liblinear
-#       max_iter: 2000
-
-#   linear_svc:
-#     model_name: LinearSVC
-#     params:
-#       C: 0.001
-#       loss: hinge
-#       class_weight: balanced
-#       random_state: 42
-#       max_iter: 5000
-
-#   Random_forest:
-#     model_name: RandomForestClassifier
-#     params:
-#       n_estimators: 100
-#       max_depth: null
-#       class_weight: balanced
-#       min_samples_split: 2
-#       min_samples_leaf: 1
-#       max_features: sqrt
-
-# prediction:
-#   preprocessor_path: artifacts/preprocessor.pkl
-#   model_path: artifacts/best_model.pkl
+model_evaluation:
+  evaluation_dir: artifacts/evaluation
+  threshold: 0.5
+  class_names:
+    - NORMAL
+    - PNEUMONIA

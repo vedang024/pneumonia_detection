@@ -5,6 +5,7 @@ from src.components.data_ingestion import DataIngestion
 from src.components.data_transformation import DataTransformation
 from src.components.model_trainer import ModelTrainer
 from src.logger import logging
+from src.components.model_evaluation import ModelEvaluation
 
 def main():
 
@@ -61,6 +62,24 @@ def main():
     )
 
     logging.info("Model training Complete")
+
+    #model evaluation
+    model_evaluation_config = (
+        config_manager.get_model_evaluation_config()
+    )
+
+    model_evaluation = ModelEvaluation(
+        config=model_evaluation_config
+    )
+
+    model_evaluation_artifact = (
+        model_evaluation.initiate_model_evaluation(
+            model_path=model_trainer_artifact.trained_model_path,
+            test_dataset=transformation_artifact.test_dataset,
+            training_history=model_trainer_artifact.training_history
+        )
+    )
+
 
 if __name__ == "__main__":
     main()
