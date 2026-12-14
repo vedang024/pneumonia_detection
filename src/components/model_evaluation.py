@@ -35,6 +35,9 @@ class ModelEvaluation:
         )
 
     def plot_training_history(self, training_history):
+        if not isinstance(training_history, dict) or not training_history:
+            raise ValueError("training_history must be a non-empty dictionary.")
+
         loss_path = os.path.join(
             self.config.evaluation_dir,
             "loss_curve.png"
@@ -48,15 +51,14 @@ class ModelEvaluation:
         # Training vs Validation Loss
         plt.figure(figsize=(8, 5))
 
-        plt.plot(
-            training_history["loss"],
-            label="Training Loss"
-        )
-
-        plt.plot(
-            training_history["val_loss"],
-            label="Validation Loss"
-        )
+        for key, label in [("loss", "Training Loss"), ("val_loss", "Validation Loss")]:
+            values = training_history.get(key)
+            if values:
+                plt.plot(
+                    values,
+                    label=label,
+                    marker="o" if len(values) == 1 else None
+                )
 
         plt.xlabel("Epoch")
         plt.ylabel("Loss")
@@ -70,15 +72,14 @@ class ModelEvaluation:
         # Training vs Validation Accuracy
         plt.figure(figsize=(8, 5))
 
-        plt.plot(
-            training_history["accuracy"],
-            label="Training Accuracy"
-        )
-
-        plt.plot(
-            training_history["val_accuracy"],
-            label="Validation Accuracy"
-        )
+        for key, label in [("accuracy", "Training Accuracy"), ("val_accuracy", "Validation Accuracy")]:
+            values = training_history.get(key)
+            if values:
+                plt.plot(
+                    values,
+                    label=label,
+                    marker="o" if len(values) == 1 else None
+                )
 
         plt.xlabel("Epoch")
         plt.ylabel("Accuracy")
@@ -93,9 +94,27 @@ class ModelEvaluation:
 
     def evaluate_model(self, model_path, test_dataset):
 
+        if not os.path.exists(model_path):
+            raise FileNotFoundError(f"Trained model not found at: {model_path}")
+
+        if not 0.0 <= self.config.threshold <= 1.0:
+            raise ValueError(
+                f"Evaluation threshold must be between 0.0 and 1.0, got {self.config.threshold}"
+            )
+
         logging.info("Loading trained CNN model")
 
         model = tf.keras.models.load_model(model_path)
+
+        # Extract actual labels from the test dataset
+        label_batches = [
+            labels.numpy().reshape(-1)
+            for _, labels in test_dataset
+        ]
+        if not label_batches:
+            raise ValueError("Test dataset is empty.")
+
+        y_true = np.concatenate(label_batches).astype(int)
 
         # Evaluate using Keras metrics
         keras_metrics = model.evaluate(
@@ -108,12 +127,6 @@ class ModelEvaluation:
             test_dataset,
             verbose=1
         ).reshape(-1)
-
-        # Extract actual labels from the test dataset
-        y_true = np.concatenate([
-            labels.numpy().reshape(-1)
-            for _, labels in test_dataset
-        ])
 
         # Convert probabilities into binary predictions
         y_pred = (
@@ -293,6 +306,11 @@ class ModelEvaluation:
 
         try:
 
+            if len(self.config.class_names) != 2:
+                raise ValueError(
+                    f"Expected 2 class_names, got {self.config.class_names}"
+                )
+
             logging.info("Starting model evaluation")
 
             # 1. Training history plots
@@ -342,7 +360,7 @@ class ModelEvaluation:
                 "classification_report.txt"
             )
 
-            with open(report_path, "w") as file:
+            with open(report_path, "w", encoding="utf-8") as file:
                 file.write(report)
 
             # 7. Save metrics as JSON
@@ -351,7 +369,7 @@ class ModelEvaluation:
                 "metrics.json"
             )
 
-            with open(metrics_path, "w") as file:
+            with open(metrics_path, "w", encoding="utf-8") as file:
                 json.dump(metrics, file, indent=4)
 
             logging.info("Model evaluation completed successfully")
@@ -368,4 +386,4 @@ class ModelEvaluation:
             )
 
         except Exception as e:
-            raise customException(e, sys)
+            raise customException(e, sys) from e

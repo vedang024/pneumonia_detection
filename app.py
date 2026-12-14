@@ -1,11 +1,10 @@
-import tensorflow as tf
-
+from src.logger import logging
 from src.configuration import ConfigurationManager
 from src.components.data_ingestion import DataIngestion
 from src.components.data_transformation import DataTransformation
 from src.components.model_trainer import ModelTrainer
-from src.logger import logging
 from src.components.model_evaluation import ModelEvaluation
+
 
 def main():
 
@@ -19,6 +18,32 @@ def main():
     data_transformation_config = (
         config_manager.get_data_transformation_config()
     )
+
+    model_trainer_config = (
+        config_manager.get_model_trainer_config()
+    )
+
+    model_evaluation_config = (
+        config_manager.get_model_evaluation_config()
+    )
+
+    expected_channels = DataTransformation.COLOR_MODE_CHANNELS.get(
+        str(data_transformation_config.color_mode).lower()
+    )
+    if expected_channels is None:
+        raise ValueError(
+            f"Unsupported data_transformation.color_mode: {data_transformation_config.color_mode}"
+        )
+    if data_transformation_config.image_size != model_trainer_config.image_size:
+        raise ValueError(
+            f"image_size mismatch: data_transformation={data_transformation_config.image_size} "
+            f"!= model_trainer={model_trainer_config.image_size}"
+        )
+    if expected_channels != model_trainer_config.channels:
+        raise ValueError(
+            f"channel mismatch: data_transformation color_mode={data_transformation_config.color_mode} "
+            f"({expected_channels} channels) != model_trainer.channels={model_trainer_config.channels}"
+        )
 
     # STEP 2: Execute Data Ingestion
     data_ingestion = DataIngestion(
@@ -45,11 +70,7 @@ def main():
     logging.info("Data Transformation Completed")
 
 
-    #Model Training
-    model_trainer_config = (
-        config_manager.get_model_trainer_config()
-    )
-
+    # Model Training
     model_trainer = ModelTrainer(
         config=model_trainer_config
     )
@@ -63,11 +84,7 @@ def main():
 
     logging.info("Model training Complete")
 
-    #model evaluation
-    model_evaluation_config = (
-        config_manager.get_model_evaluation_config()
-    )
-
+    # Model Evaluation
     model_evaluation = ModelEvaluation(
         config=model_evaluation_config
     )
@@ -79,6 +96,8 @@ def main():
             training_history=model_trainer_artifact.training_history
         )
     )
+
+    logging.info(f"Model evaluation Complete: {model_evaluation_artifact.metrics}")
 
 
 if __name__ == "__main__":

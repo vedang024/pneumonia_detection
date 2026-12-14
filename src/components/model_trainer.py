@@ -6,6 +6,7 @@ import tensorflow as tf
 from tensorflow.keras import layers, models
 
 from src.configuration import ModelTrainerConfig
+from src.models.custom_cnn import CustomCNN
 from src.entity.artifact_entity import ModelTrainerArtifact
 from src.exception import customException
 from src.logger import logging
@@ -13,89 +14,15 @@ from src.logger import logging
 class ModelTrainer:
     def __init__(self,config: ModelTrainerConfig):
         self.config=config
-
-    
-    def conv_block(self, x, filters, dropout_rate):
-
-        config = self.config.conv_block
-
-        # Convolutional layers
-        for _ in range(config["num_conv_layers"]):
-
-            x = layers.Conv2D(
-                filters=filters,
-                kernel_size=tuple(config["kernel_size"]),
-                padding=config["padding"],
-                use_bias=config["use_bias"]
-            )(x)
-
-            x = layers.BatchNormalization()(x)
-
-            x = layers.Activation(
-                config["activation"]
-            )(x)
-
-        # Pooling
-        if config["pooling_type"] == "max":
-            x = layers.MaxPooling2D(
-                pool_size=tuple(config["pooling_size"])
-            )(x)
-
-        elif config["pooling_type"] == "average":
-            x = layers.AveragePooling2D(
-                pool_size=tuple(config["pooling_size"])
-            )(x)
-
-        else:
-            raise ValueError(
-                f"Unsupported pooling type: {config['pooling_type']}"
-            )
-
-        # Dropout
-        x = layers.Dropout(dropout_rate)(x)
-
-        return x
     
     def build_cnn(self):
-        inputs = layers.Input(
-            shape=(
-                self.config.image_size[0],
-                self.config.image_size[1],
-                self.config.channels
-            )
+        model_architecture = CustomCNN(
+            config=self.config
         )
-        x = inputs
-        for block_config in self.config.conv_block["blocks"]:
-            x = self.conv_block(
-                x=x,
-                filters=block_config["filters"],
-                dropout_rate=block_config["dropout_rate"]
-            )
-
-        x = layers.GlobalAveragePooling2D()(x)
-
-        x = layers.Dense(
-            self.config.dense_units,
-            activation="relu"
-        )(x)
-
-        x = layers.Dropout(
-            self.config.dense_dropout_rate
-        )(x)
-
-        outputs = layers.Dense(
-            1,
-            activation="sigmoid"
-        )(x)
-
-        model = models.Model(
-            inputs=inputs,
-            outputs=outputs
-        )
+        model = model_architecture.build_model()
         return model
 
     def compile_model(self, model):
-
         model.compile(
             optimizer=tf.keras.optimizers.Adam(
                 learning_rate=self.config.learning_rate
@@ -198,6 +125,11 @@ class ModelTrainer:
 
         try:
 
+            if self.config.epochs <= 0:
+                raise ValueError(f"epochs must be > 0, got {self.config.epochs}")
+            if self.config.patience < 0:
+                raise ValueError(f"patience must be >= 0, got {self.config.patience}")
+
             logging.info("Starting Model Training")
 
             # Build CNN
@@ -224,6 +156,15 @@ class ModelTrainer:
                 class_weight=class_weights,
                 callbacks=callbacks
             )
+
+            val_losses = history.history.get("val_loss", [])
+            if not val_losses or not np.any(np.isfinite(val_losses)):
+                raise ValueError(
+                    "Training produced no finite validation loss; model checkpoint was not saved."
+                )
+
+            if not os.path.exists(self.config.model_path):
+                model.save(self.config.model_path)
 
             logging.info("Model Training Completed")
 

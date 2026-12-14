@@ -11,9 +11,24 @@ import tensorflow as tf
 from PIL import Image
 
 class DataTransformation:
+    COLOR_MODE_CHANNELS = {
+        "grayscale": 1,
+        "rgb": 3,
+        "rgba": 4,
+    }
+
     def __init__(self, config: DataTransformationConfig):
         self.config = config
         self.AUTOTUNE = tf.data.AUTOTUNE
+
+    def _get_channels(self) -> int:
+        color_mode = str(self.config.color_mode).lower()
+        if color_mode not in self.COLOR_MODE_CHANNELS:
+            raise ValueError(
+                f"Unsupported color_mode '{self.config.color_mode}'. "
+                f"Supported modes: {list(self.COLOR_MODE_CHANNELS.keys())}"
+            )
+        return self.COLOR_MODE_CHANNELS[color_mode]
 
     def get_image_dimension(self,path):
         with Image.open(path) as img:
@@ -28,21 +43,31 @@ class DataTransformation:
 
 
     def create_dataset(self, dataframe, dataset_name):
+        if dataframe.empty:
+            raise ValueError(f"{dataset_name} dataframe is empty.")
+
+        channels = self._get_channels()
         image_paths = dataframe["image_path"].values
         labels = dataframe["label"].values
 
-        dataset = tf.data.Dataset.from_tensor_slices(    #image_dataset_from_directory
+        dataset = tf.data.Dataset.from_tensor_slices(
             (image_paths, labels)
         )
+
+        if dataset_name == "train":
+            dataset = dataset.shuffle(
+                buffer_size=len(dataframe),
+                reshuffle_each_iteration=True
+            )
 
         def load_image(path, label):
             image = tf.io.read_file(path)
             image = tf.io.decode_image(
                 image,
-                channels=1,
+                channels=channels,
                 expand_animations=False
             )
-            image.set_shape([None, None, 1])
+            image.set_shape([None, None, channels])
             image = tf.image.resize(
                 image,
                 self.config.image_size
@@ -51,14 +76,16 @@ class DataTransformation:
             return image, label
 
         dataset = dataset.map(
-            load_image
+            load_image,
+            num_parallel_calls=self.AUTOTUNE
         )
         dataset = dataset.batch(
             self.config.batch_size
         )
         normalization_layer = tf.keras.layers.Rescaling(1. / 255)
         dataset = dataset.map(
-            lambda x, y: (normalization_layer(x), y)
+            lambda x, y: (normalization_layer(x), y),
+            num_parallel_calls=self.AUTOTUNE
         )
         dataset = dataset.prefetch(
             buffer_size=self.AUTOTUNE
@@ -78,14 +105,12 @@ class DataTransformation:
 
             logging.info("Train, Validation and Test Data Loaded")
 
-            train_data["dimensions"] = train_data[
-                "image_path"
-            ].apply(self.get_image_dimension)
-
-            train_data[["width", "height"]] = pd.DataFrame(
-                train_data["dimensions"].tolist(),
-                index=train_data.index
-            )
+            for name, df in [("train", train_data), ("validation", val_data), ("test", test_data)]:
+                if df.empty:
+                    raise ValueError(f"{name} dataset CSV is empty.")
+                missing_cols = {"image_path", "label"} - set(df.columns)
+                if missing_cols:
+                    raise ValueError(f"{name} dataset CSV missing columns: {missing_cols}")
 
             image_modes = self.get_image_modes(train_data)
 

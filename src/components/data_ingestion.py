@@ -21,7 +21,7 @@ class DataIngestion:
             self.data_ingestion_config = data_ingestion_config
 
         except Exception as e:
-            raise customException(e, sys)
+            raise customException(e, sys) from e
 
     def create_image_dataframe(self, directory_path: Path) -> pd.DataFrame:
 
@@ -41,9 +41,9 @@ class DataIngestion:
                     f"Directory not found: {class_directory}"
                 )
 
-            for image_path in class_directory.iterdir():
+            for image_path in sorted(class_directory.iterdir()):
 
-                if image_path.suffix.lower() in [
+                if image_path.is_file() and image_path.suffix.lower() in [
                     ".jpg", ".jpeg", ".png"
                 ]:
 
@@ -70,6 +70,11 @@ class DataIngestion:
 
         try:
 
+            if not 0 < self.data_ingestion_config.validation_size < 1:
+                raise ValueError(
+                    f"validation_size must be between 0 and 1, got {self.data_ingestion_config.validation_size}"
+                )
+
             train_set, val_set = train_test_split(
                 dataframe,
                 test_size=self.data_ingestion_config.validation_size,
@@ -86,7 +91,13 @@ class DataIngestion:
             os.makedirs(
                 os.path.dirname(
                     self.data_ingestion_config.train_data_path
-                ),
+                ) or ".",
+                exist_ok=True
+            )
+            os.makedirs(
+                os.path.dirname(
+                    self.data_ingestion_config.val_data_path
+                ) or ".",
                 exist_ok=True
             )
 
@@ -158,7 +169,7 @@ class DataIngestion:
             os.makedirs(
                 os.path.dirname(
                     self.data_ingestion_config.test_data_path
-                ),
+                ) or ".",
                 exist_ok=True
             )
 

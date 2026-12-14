@@ -1,51 +1,22 @@
 import yaml
-from dataclasses import dataclass
 
-
-@dataclass
-class DataIngestionConfig:
-    raw_data_path: str
-    train_data_path: str
-    val_data_path: str
-    test_data_path: str
-    validation_size: float
-    random_state: int
-
-@dataclass
-class DataTransformationConfig:
-    image_size: tuple
-    batch_size: int
-    color_mode: str
-
-@dataclass
-class ModelTrainerConfig:
-    image_size: tuple
-    channels: int
-
-    conv_block: dict
-
-    dense_units: int
-    dense_dropout_rate: float
-
-    learning_rate: float
-    epochs: int
-    patience: int
-
-    model_path: str
-
-@dataclass
-class ModelEvaluationConfig:
-    evaluation_dir: str
-    threshold: float
-    class_names: list
+from src.entity.config_entity import (
+    DataIngestionConfig,
+    DataTransformationConfig,
+    ModelEvaluationConfig,
+    ModelTrainerConfig,
+)
 
 class ConfigurationManager:
 
-    def __init__(self):
-        with open("config/config.yaml", "r") as f:
+    def __init__(self, config_filepath: str = "config/config.yaml"):
+        with open(config_filepath, "r", encoding="utf-8") as f:
             self.config = yaml.safe_load(f)
 
-    def get_data_ingestion_config(self):
+        if not isinstance(self.config, dict) or not self.config:
+            raise ValueError(f"Configuration file is empty or invalid: {config_filepath}")
+
+    def get_data_ingestion_config(self) -> DataIngestionConfig:
         config = self.config["data_ingestion"]
 
         return DataIngestionConfig(
@@ -54,41 +25,48 @@ class ConfigurationManager:
             val_data_path=config["val_data_path"],
             test_data_path=config["test_data_path"],
             validation_size=config["validation_size"],
-            random_state=config["random_state"]
+            random_state=config["random_state"],
         )
-    
-    def get_data_transformation_config(self):
+
+    def get_data_transformation_config(self) -> DataTransformationConfig:
         config = self.config["data_transformation"]
+        image_size = tuple(config["image_size"])
+        if len(image_size) != 2 or any(dim <= 0 for dim in image_size):
+            raise ValueError(f"Invalid data_transformation.image_size: {image_size}")
+        if config["batch_size"] <= 0:
+            raise ValueError(f"Invalid data_transformation.batch_size: {config['batch_size']}")
 
         return DataTransformationConfig(
-            image_size=tuple(config["image_size"]),
+            image_size=image_size,
             batch_size=config["batch_size"],
             color_mode=config["color_mode"],
         )
 
-    def get_model_trainer_config(self):
+    def get_model_trainer_config(self) -> ModelTrainerConfig:
         config = self.config["model_trainer"]
+        image_size = tuple(config["image_size"])
+        if len(image_size) != 2 or any(dim <= 0 for dim in image_size):
+            raise ValueError(f"Invalid model_trainer.image_size: {image_size}")
+        if config["channels"] <= 0:
+            raise ValueError(f"Invalid model_trainer.channels: {config['channels']}")
+
         return ModelTrainerConfig(
-            image_size=tuple(config["image_size"]),
+            image_size=image_size,
             channels=config["channels"],
-
             conv_block=config["conv_block"],
-
             dense_units=config["dense_units"],
             dense_dropout_rate=config["dense_dropout_rate"],
-
             learning_rate=config["learning_rate"],
             epochs=config["epochs"],
             patience=config["patience"],
-
-            model_path=config["model_path"]
+            model_path=config["model_path"],
         )
 
-    def get_model_evaluation_config(self):
+    def get_model_evaluation_config(self) -> ModelEvaluationConfig:
         config = self.config["model_evaluation"]
 
         return ModelEvaluationConfig(
             evaluation_dir=config["evaluation_dir"],
             threshold=config["threshold"],
-            class_names=config["class_names"]
+            class_names=config["class_names"],
         )

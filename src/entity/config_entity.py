@@ -1,0 +1,38 @@
+from dataclasses import dataclass
+
+
+@dataclass
+class DataIngestionConfig:
+    raw_data_path: str
+    train_data_path: str
+    val_data_path: str
+    test_data_path: str
+    validation_size: float
+    random_state: int
+
+
+@dataclass
+class DataTransformationConfig:
+    image_size: tuple
+    batch_size: int
+    color_mode: str
+
+
+@dataclass
+class ModelTrainerConfig:
+    image_size: tuple
+    channels: int
+    conv_block: dict
+    dense_units: int
+    dense_dropout_rate: float
+    learning_rate: float
+    epochs: int
+    patience: int
+    model_path: str
+
+
+@dataclass
+class ModelEvaluationConfig:
+    evaluation_dir: str
+    threshold: float
+    class_names: list

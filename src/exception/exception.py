@@ -3,6 +3,8 @@ import sys
 
 def error_detail_message(error, error_detail: sys):
     _, _, exc_tb = error_detail.exc_info()
+    if exc_tb is None:
+        return f"Error occured: error message [{str(error)}]"
     file_name = exc_tb.tb_frame.f_code.co_filename
     error_message = (
         "Error occured in python script name [{0}] "
