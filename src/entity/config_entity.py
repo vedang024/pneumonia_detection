@@ -20,6 +20,7 @@ class DataTransformationConfig:
 
 @dataclass
 class ModelTrainerConfig:
+    architecture: str
     image_size: tuple
     channels: int
     conv_block: dict
@@ -29,6 +30,10 @@ class ModelTrainerConfig:
     epochs: int
     patience: int
     model_path: str
+    resnet50: dict
+    densenet121: dict
+    efficientnetb0: dict
+    custom_cnn: dict
 
 
 @dataclass

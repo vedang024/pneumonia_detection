@@ -8,6 +8,7 @@ from tensorflow.keras import layers, models
 from src.configuration import ModelTrainerConfig
 from src.models.custom_cnn import CustomCNN
 from src.entity.artifact_entity import ModelTrainerArtifact
+from src.models.model_factory import ModelFactory
 from src.exception import customException
 from src.logger import logging
 
@@ -15,11 +16,11 @@ class ModelTrainer:
     def __init__(self,config: ModelTrainerConfig):
         self.config=config
     
-    def build_cnn(self):
-        model_architecture = CustomCNN(
+    def build_model(self):
+        model_factory = ModelFactory(
             config=self.config
         )
-        model = model_architecture.build_model()
+        model = model_factory.create_model()
         return model
 
     def compile_model(self, model):
@@ -133,7 +134,7 @@ class ModelTrainer:
             logging.info("Starting Model Training")
 
             # Build CNN
-            model = self.build_cnn()
+            model = self.build_model()
 
             # Compile CNN
             model = self.compile_model(model)

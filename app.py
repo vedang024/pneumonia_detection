@@ -24,7 +24,7 @@ def main():
     )
 
     model_evaluation_config = (
-        config_manager.get_model_evaluation_config()
+        config_manager.get_model_evaluation_config(architecture=model_trainer_config.architecture)
     )
 
     expected_channels = DataTransformation.COLOR_MODE_CHANNELS.get(

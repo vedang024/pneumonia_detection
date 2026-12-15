@@ -1,5 +1,4 @@
-import yaml
-
+import yaml,os
 from src.entity.config_entity import (
     DataIngestionConfig,
     DataTransformationConfig,
@@ -44,13 +43,17 @@ class ConfigurationManager:
 
     def get_model_trainer_config(self) -> ModelTrainerConfig:
         config = self.config["model_trainer"]
+        architecture = config["architecture"]
         image_size = tuple(config["image_size"])
         if len(image_size) != 2 or any(dim <= 0 for dim in image_size):
             raise ValueError(f"Invalid model_trainer.image_size: {image_size}")
         if config["channels"] <= 0:
             raise ValueError(f"Invalid model_trainer.channels: {config['channels']}")
+        if architecture not in ["custom_cnn","resnet50","densenet121","efficientnetb0"]:
+            raise ValueError(f"Unsupported architecture: {architecture}")
 
         return ModelTrainerConfig(
+            architecture=architecture,
             image_size=image_size,
             channels=config["channels"],
             conv_block=config["conv_block"],
@@ -59,14 +62,22 @@ class ConfigurationManager:
             learning_rate=config["learning_rate"],
             epochs=config["epochs"],
             patience=config["patience"],
-            model_path=config["model_path"],
+            model_path=config[architecture]["model_path"],
+            resnet50=config["resnet50"],
+            densenet121=config["densenet121"],
+            efficientnetb0=config["efficientnetb0"],
+            custom_cnn=config["custom_cnn"]
         )
 
-    def get_model_evaluation_config(self) -> ModelEvaluationConfig:
+    def get_model_evaluation_config(self,architecture) -> ModelEvaluationConfig:
         config = self.config["model_evaluation"]
+        evaluation_dir = os.path.join(
+        config["evaluation_dir"],
+        architecture
+        )
 
         return ModelEvaluationConfig(
-            evaluation_dir=config["evaluation_dir"],
+            evaluation_dir=evaluation_dir,
             threshold=config["threshold"],
             class_names=config["class_names"],
         )

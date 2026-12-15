@@ -7,12 +7,14 @@ data_ingestion:
   random_state: 42
 
 data_transformation:
-  image_size: [128,128]
+  image_size: [244,244]
   batch_size: 8
   color_mode: grayscale
 
 model_trainer:
-  image_size: [128,128]
+  architecture: custom_cnn
+
+  image_size: [244, 244]
   channels: 1
 
   conv_block:
@@ -25,26 +27,45 @@ model_trainer:
     pooling_type: max
 
     blocks:
-      - filters: 16
-        dropout_rate: 0.10
-
       - filters: 32
-        dropout_rate: 0.15
-
+        dropout_rate: 0.10
       - filters: 64
-        dropout_rate: 0.20
-
+        dropout_rate: 0.15
       - filters: 128
+        dropout_rate: 0.20
+      - filters: 256
         dropout_rate: 0.25
 
-  dense_units: 64
+  dense_units: 128
   dense_dropout_rate: 0.5
 
   learning_rate: 0.0001
-  epochs: 2
-  patience: 1
+  epochs: 30
+  patience: 5
 
-  model_path: artifacts/best_model.keras
+  resnet50:
+    weights: imagenet
+    trainable: false
+    dense_units: 128
+    dropout_rate: 0.5
+    model_path: artifacts/models/resnet50/best_model.keras
+
+  densenet121:
+    weights: imagenet
+    trainable: false
+    dense_units: 128
+    dropout_rate: 0.5
+    model_path: artifacts/models/densenet121/best_model.keras
+
+  efficientnetb0:
+    weights: imagenet
+    trainable: false
+    dense_units: 128
+    dropout_rate: 0.5
+    model_path: artifacts/models/efficientnetb0/best_model.keras
+
+  custom_cnn:
+    model_path: artifacts/models/custom_cnn/best_model.keras
 
 model_evaluation:
   evaluation_dir: artifacts/evaluation
