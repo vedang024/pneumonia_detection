@@ -81,3 +81,25 @@ class ConfigurationManager:
             threshold=config["threshold"],
             class_names=config["class_names"],
         )
+
+    def get_prediction_config(self, architecture):
+
+        from src.entity.config_entity import PredictionConfig
+
+        config = self.config["prediction"]
+
+        architecture = architecture.lower()
+
+        if architecture not in config["architectures"]:
+            raise ValueError(
+                f"Unsupported prediction architecture: {architecture}"
+            )
+
+        architecture_config = config["architectures"][architecture]
+
+        return PredictionConfig(
+            model_path=architecture_config["model_path"],
+            image_size=architecture_config["image_size"],
+            color_mode=config["color_mode"],
+            threshold=config["threshold"]
+        )

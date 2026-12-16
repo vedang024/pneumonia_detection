@@ -41,3 +41,11 @@ class ModelEvaluationConfig:
     evaluation_dir: str
     threshold: float
     class_names: list
+
+
+@dataclass
+class PredictionConfig:
+    model_path: str
+    image_size: tuple
+    color_mode: str
+    threshold: float

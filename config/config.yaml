@@ -8,11 +8,11 @@ data_ingestion:
 
 data_transformation:
   image_size: [244,244]
-  batch_size: 2
+  batch_size: 1
   color_mode: grayscale
 
 model_trainer:
-  architecture: resnet50
+  architecture: custom_cnn
 
   image_size: [244, 244]
   channels: 1
@@ -28,13 +28,13 @@ model_trainer:
 
     blocks:
       - filters: 16
-        dropout_rate: 0.10
+        dropout_rate: 0.5
       - filters: 16
-        dropout_rate: 0.15
+        dropout_rate: 0.5
       - filters: 64
-        dropout_rate: 0.20
+        dropout_rate: 0.5
       - filters: 64
-        dropout_rate: 0.25
+        dropout_rate: 0.5
 
   dense_units: 128
   dense_dropout_rate: 0.5
@@ -73,3 +73,23 @@ model_evaluation:
   class_names:
     - NORMAL
     - PNEUMONIA
+
+prediction:
+  threshold: 0.5
+  color_mode: grayscale
+  architectures:
+    custom_cnn:
+      model_path: artifacts/models/custom_cnn/best_model.keras
+      image_size: [244, 244]
+
+    resnet50:
+      model_path: artifacts/models/resnet50/best_model.keras
+      image_size: [244, 244]
+
+    densenet121:
+      model_path: artifacts/models/densenet121/best_model.keras
+      image_size: [244, 244]
+
+    efficientnetb0:
+      model_path: artifacts/models/efficientnetb0/best_model.keras
+      image_size: [244, 244]
