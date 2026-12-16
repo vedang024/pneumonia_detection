@@ -22,6 +22,8 @@ from src.configuration import ModelEvaluationConfig
 from src.entity.artifact_entity import ModelEvaluationArtifact
 from src.exception import customException
 from src.logger import logging
+from tensorflow.keras.applications.mobilenet_v2 import preprocess_input
+
 
 
 class ModelEvaluation:
@@ -104,7 +106,12 @@ class ModelEvaluation:
 
         logging.info("Loading trained CNN model")
 
-        model = tf.keras.models.load_model(model_path)
+        model = tf.keras.models.load_model(
+            model_path,
+            custom_objects={
+                "preprocess_input": preprocess_input
+            }
+        )
 
         # Extract actual labels from the test dataset
         label_batches = [

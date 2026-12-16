@@ -12,7 +12,7 @@ data_transformation:
   color_mode: grayscale
 
 model_trainer:
-  architecture: custom_cnn
+  architecture: resnet50
 
   image_size: [244, 244]
   channels: 1
