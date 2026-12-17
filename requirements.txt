@@ -11,3 +11,9 @@ PyYAML>=6.0,<7.0
 # EDA and visualization
 matplotlib>=3.8,<4.0
 seaborn>=0.13,<1.0
+
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+
+python-multipart
+Pillow
