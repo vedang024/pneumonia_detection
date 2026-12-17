@@ -9,12 +9,40 @@ from src.explanability.grad_cam import GradCAM
 from src.explanability.visualization import GradCAMVisualizer
 
 class PredictionEngine:
-    def __init__(self, model_path, image_size, color_mode="grayscale",threshold=0.5):
+    PREPROCESS_FUNCTIONS = {
+        "resnet50": tf.keras.applications.resnet50.preprocess_input,
+        "densenet121": tf.keras.applications.densenet.preprocess_input,
+    }
+
+    def __init__(
+        self,
+        model_path,
+        image_size,
+        color_mode="grayscale",
+        threshold=0.5,
+        architecture=None
+    ):
         self.model_path = model_path
         self.image_size = tuple(image_size)
         self.color_mode = color_mode
         self.threshold = threshold
+        self.architecture = architecture.lower() if architecture else None
         self.model = None
+        self.grad_cam = None
+
+    def _get_custom_objects(self):
+        arch = self.architecture
+        if arch is None and self.model_path:
+            normalized_path = str(self.model_path).lower()
+            for candidate in self.PREPROCESS_FUNCTIONS:
+                if candidate in normalized_path:
+                    arch = candidate
+                    break
+
+        preprocess_fn = self.PREPROCESS_FUNCTIONS.get(arch)
+        if preprocess_fn is not None:
+            return {"preprocess_input": preprocess_fn}
+        return None
 
     def generate_explanation(
         self,
@@ -28,8 +56,10 @@ class PredictionEngine:
             1 if predicted_class == "PNEUMONIA" else 0
         )
 
-        grad_cam = GradCAM(self.model)
-        heatmap = grad_cam.generate_heatmap(
+        if self.grad_cam is None:
+            self.grad_cam = GradCAM(self.model)
+
+        heatmap = self.grad_cam.generate_heatmap(
             input_image[0],
             class_index=class_index
         )
@@ -64,8 +94,10 @@ class PredictionEngine:
             )
         self.model = tf.keras.models.load_model(
             self.model_path,
+            custom_objects=self._get_custom_objects(),
             compile=False
         )
+        self.grad_cam = None
         logging.info(f"Model loaded from: {self.model_path}")
         return self.model
 

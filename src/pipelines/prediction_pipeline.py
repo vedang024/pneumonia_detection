@@ -28,7 +28,8 @@ class PredictionPipeline:
             model_path=prediction_config.model_path,
             image_size=prediction_config.image_size,
             color_mode=prediction_config.color_mode,
-            threshold=prediction_config.threshold
+            threshold=prediction_config.threshold,
+            architecture=architecture
         )
 
         self.prediction_engine.load_model()

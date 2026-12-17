@@ -1,6 +1,8 @@
 import os
 import numpy as np
 import tensorflow as tf
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 
@@ -31,14 +33,24 @@ class GradCAMVisualizer:
     ):
 
         image = np.squeeze(image)
-        original_image = np.stack(
-            [image, image, image],
-            axis=-1
-        )
+        if image.ndim == 2:
+            original_image = np.stack(
+                [image, image, image],
+                axis=-1
+            )
+            display_cmap = "gray"
+        elif image.ndim == 3:
+            original_image = image[..., :3]
+            display_cmap = None
+        else:
+            raise ValueError(f"Unsupported image shape for visualization: {image.shape}")
+
+        if original_image.max() > 1.0:
+            original_image = original_image.astype("float32") / 255.0
 
         heatmap = self.resize_heatmap(
             heatmap,
-            image.shape
+            original_image.shape
         )
 
         heatmap = np.clip(heatmap, 0, 1)
@@ -50,10 +62,9 @@ class GradCAMVisualizer:
             + self.alpha * colored_heatmap
         )
         overlay = np.clip(overlay, 0, 1)
-        os.makedirs(
-            os.path.dirname(output_path),
-            exist_ok=True
-        )
+        output_dir = os.path.dirname(output_path)
+        if output_dir:
+            os.makedirs(output_dir, exist_ok=True)
 
         fig, axes = plt.subplots(
             1, 3,
@@ -61,8 +72,8 @@ class GradCAMVisualizer:
         )
 
         axes[0].imshow(
-            image,
-            cmap="gray"
+            original_image if display_cmap is None else image,
+            cmap=display_cmap
         )
         axes[0].set_title("Original X-ray")
 
@@ -85,8 +96,9 @@ class GradCAMVisualizer:
                 title += f" | Pneumonia Probability: {confidence:.4f}"
 
             fig.suptitle(title, fontsize=14)
-
-        plt.tight_layout()
+            fig.tight_layout(rect=[0, 0, 1, 0.92])
+        else:
+            fig.tight_layout()
 
         plt.savefig(
             output_path,
